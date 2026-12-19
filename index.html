@@ -64,6 +64,24 @@ main { padding-top: 26px; padding-bottom: 96px; }
 .legend button.dim { opacity: .45; }
 .c-ready { --c: var(--ready); } .c-review { --c: var(--team); } .c-client { --c: var(--client); } .c-stop { --c: var(--stop); } .c-done { --c: var(--done); }
 .flow-empty { color: var(--ink-2); max-width: 60ch; }
+.summary { margin: -12px 0 22px; color: var(--ink-2); font-size: 15px; }
+.scope { display: inline-flex; gap: 2px; background: var(--wash); border-radius: 18px; padding: 3px; margin-right: 4px; }
+.scope button { border: 0; background: none; border-radius: 15px; padding: 5px 12px; font-size: 13.5px; font-weight: 500; color: var(--ink-2); }
+.scope button.on { background: var(--paper); color: var(--ink); box-shadow: 0 1px 2px rgba(17,24,39,.08), 0 0 0 1px rgba(17,24,39,.04); }
+
+/* an empty month: how a month moves, then who is waiting to start */
+.howto { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; margin: 6px 0 8px; padding: 26px 0 30px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.howto div { position: relative; padding-top: 34px; }
+.howto b { position: absolute; top: 0; left: 0; width: 24px; height: 24px; border-radius: 12px; background: var(--wash); color: var(--ink-2); font-size: 13px; font-weight: 600;
+           display: flex; align-items: center; justify-content: center; }
+.howto h3 { margin: 0 0 4px; font-size: 15px; font-weight: 600; }
+.howto p { margin: 0; color: var(--ink-2); font-size: 14px; max-width: 34ch; }
+.waiting { margin-top: 30px; }
+.waiting h2 { font-size: 15px; font-weight: 600; margin: 0 0 12px; }
+.waiting h2 em { font-style: normal; font-weight: 400; color: var(--ink-3); margin-left: 6px; }
+.people { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 0 28px; }
+.people div { padding: 9px 0; border-bottom: 1px solid var(--line); font-size: 15px; display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.people span { color: var(--ink-3); font-size: 13px; white-space: nowrap; }
 
 .tools { display: flex; gap: 14px; align-items: center; margin: 26px 0 0; flex-wrap: wrap; }
 .tools input { flex: 1 1 220px; max-width: 280px; border: 0; border-bottom: 1px solid var(--line); padding: 6px 0; background: none; outline: none; }
@@ -133,6 +151,9 @@ dialog pre { background: var(--wash); border-radius: 10px; padding: 12px; font-s
   .period h1 { font-size: 25px; flex: 1; }
   .fresh { margin-left: 0; width: 100%; justify-content: space-between; margin-top: 6px; }
   .item { grid-template-columns: 1fr; gap: 8px; }
+  .howto { grid-template-columns: 1fr; gap: 20px; }
+  .summary { margin-top: -6px; }
+  .summary .scope { display: flex; width: max-content; margin-bottom: 10px; }
   .act { text-align: left; }
   .who { width: 100%; margin-left: 0; }
   .group h2 { flex-wrap: wrap; row-gap: 0; }
@@ -170,8 +191,9 @@ var BRIDGE = 'https://script.google.com/macros/s/AKfycbyBRlVzP-eCorXSzmrLCwZsH3W
 // secret. The bridge property DASH_AUDIENCE must list it.
 var CLIENT_ID = '21586645839-as3s1rj64b2f7d6ptt0l6948ortp58eb.apps.googleusercontent.com';
 
+var FORM_URL = 'https://docs.google.com/forms/d/e/1FAIpQLSfi2KClFgOZNndkBAfJbRkkhnE1iGGkPK-RfpCCkgmaZnHcag/viewform';
 var MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
-var state = { view: 'board', year: null, month: null, filter: '', find: '', board: null, me: null, staff: null, loadedAt: 0, seq: 0 };
+var state = { view: 'board', year: null, month: null, filter: '', find: '', mine: null, board: null, me: null, staff: null, loadedAt: 0, seq: 0 };
 var app = document.getElementById('app');
 function $(id) { return document.getElementById(id); }
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
@@ -330,11 +352,22 @@ function wirePeriod() {
 function renderBoard(loading) {
   var b = state.board;
   if (!b) { app.innerHTML = periodBar(true) + '<div class="skel"><div class="bar" style="height:6px"></div></div>' + skeleton(); wirePeriod(); return; }
-  var started = b.rows.filter(function (r) { return laneOf(r.stage) !== 'none'; });
-  var idle = b.rows.filter(function (r) { return laneOf(r.stage) === 'none'; });
+  var myName = String((b.me && b.me.name) || '').trim().toLowerCase();
+  var mineAll = b.rows.filter(function (r) { return myName && String(r.coach || '').trim().toLowerCase() === myName; });
+  if (state.mine === null) state.mine = mineAll.length > 0;
+  if (!mineAll.length) state.mine = false;
+  var rows = state.mine ? mineAll : b.rows;
+  var started = rows.filter(function (r) { return laneOf(r.stage) !== 'none'; });
+  var idle = rows.filter(function (r) { return laneOf(r.stage) === 'none'; });
   var find = state.find.trim().toLowerCase();
   var match = function (r) { return !find || r.client.toLowerCase().indexOf(find) >= 0; };
   var html = periodBar(loading);
+  var ready = started.filter(function (r) { return laneOf(r.stage) === 'ready'; }).length;
+  html += '<p class="summary">' + (mineAll.length ? '<span class="scope" role="group" aria-label="Whose clients">'
+      + '<button data-mine="1" class="' + (state.mine ? 'on' : '') + '" aria-pressed="' + state.mine + '">My clients ' + mineAll.length + '</button>'
+      + '<button data-mine="0" class="' + (state.mine ? '' : 'on') + '" aria-pressed="' + !state.mine + '">Everyone ' + b.rows.length + '</button></span> ' : '')
+    + (started.length ? esc(started.length + ' of ' + rows.length + ' started' + (ready ? ', ' + ready + ' ready to approve.' : '.'))
+                      : esc('None of ' + (state.mine ? 'your ' : 'the ') + rows.length + ' clients have started ' + MONTHS[b.month - 1] + ' yet.')) + '</p>';
   if (!b.sendEnabled) html += '<div class="note info">Draft mode. Approving saves the email as a draft in the Rising Stock Gmail. Nothing is sent to clients.</div>';
 
   if (started.length) {
@@ -346,7 +379,10 @@ function renderBoard(loading) {
         + (state.filter === l.id) + '"><b>' + counts[i] + '</b>' + esc(l.title) + '</button>' : '';
     }).join('') + '</div>';
   } else {
-    html += '<p class="flow-empty">No reports started for ' + MONTHS[b.month - 1] + ' yet. A month starts when a rep uploads the client\u2019s statements.</p>';
+    html += '<div class="howto">'
+      + '<div><b>1</b><h3>Rep uploads statements</h3><p>Bank and card CSV exports plus the commission PDFs, through the <a href="' + FORM_URL + '" target="_blank" rel="noopener">staff form</a>.</p></div>'
+      + '<div><b>2</b><h3>Client answers</h3><p>Within 15 minutes the client gets their categorizer. Progress shows here as they fill it in.</p></div>'
+      + '<div><b>3</b><h3>You approve</h3><p>The finished report lands here. Check it, then approve to send it.</p></div></div>';
   }
   html += '<div class="tools"><input id="find" type="search" placeholder="Find a client" value="' + esc(state.find) + '" aria-label="Find a client">'
     + (state.filter ? '<button class="link" id="clear">Show all stages</button>' : '') + '</div>';
@@ -363,15 +399,19 @@ function renderBoard(loading) {
   });
   if (started.length && !shown) html += '<p class="empty">No client matches. Clear the search or pick another stage.</p>';
 
-  var idleShown = idle.filter(match);
-  if (idleShown.length && !state.filter) {
-    html += '<section class="group quiet"><details' + (find ? ' open' : '') + '><summary>No statements uploaded yet (' + idleShown.length + ')</summary>'
-      + '<div class="names">' + idleShown.sort(function (a, c) { return a.client.localeCompare(c.client); })
+  var idleShown = idle.filter(match).sort(function (a, c) { return a.client.localeCompare(c.client); });
+  if (idleShown.length && !state.filter && !started.length) {
+    html += '<section class="waiting"><h2>Waiting for statements<em>' + idleShown.length + '</em></h2><div class="people">'
+      + idleShown.map(function (r) { return '<div>' + esc(r.client) + '<span>' + esc(r.role || '') + '</span></div>'; }).join('') + '</div></section>';
+  } else if (idleShown.length && !state.filter) {
+    html += '<section class="group quiet"><details' + (find ? ' open' : '') + '><summary>Waiting for statements (' + idleShown.length + ')</summary>'
+      + '<div class="names">' + idleShown
           .map(function (r) { return '<div>' + esc(r.client) + '</div>'; }).join('') + '</div></details></section>';
   }
   app.innerHTML = html;
   wirePeriod();
   document.querySelectorAll('.legend button').forEach(function (el) { el.onclick = function () { state.filter = state.filter === el.dataset.lane ? '' : el.dataset.lane; renderBoard(false); }; });
+  document.querySelectorAll('button[data-mine]').forEach(function (el) { el.onclick = function () { state.mine = el.dataset.mine === '1'; state.filter = ''; renderBoard(false); }; });
   if ($('clear')) $('clear').onclick = function () { state.filter = ''; renderBoard(false); };
   $('find').oninput = function (e) { state.find = e.target.value; var pos = e.target.selectionStart; renderBoard(false); var f = $('find'); f.focus(); f.setSelectionRange(pos, pos); };
   document.querySelectorAll('button[data-approve]').forEach(function (el) { el.onclick = function () { askApprove(el.dataset.approve); }; });
@@ -393,7 +433,7 @@ function item(r) {
   mid += '<div class="links"' + (lane === 'client' && total ? ' style="margin-top:8px"' : '') + '>' + (links || '<span class="sub">No files yet</span>') + '</div></div>';
   var act = '';
   if (r.approvedBy) act = '<span class="tag ok">' + esc(r.emailStatus || 'Approved') + '</span><div class="sub">' + esc(r.approvedBy.replace(/\s*<.*>$/, '')) + ', ' + esc(when(r.approvedAt)) + '</div>';
-  else if (r.canApprove) act = '<button class="btn go" data-approve="' + esc(r.key) + '">Approve</button>';
+  else if (r.canApprove && lane === 'ready') act = '<button class="btn go" data-approve="' + esc(r.key) + '">Approve</button>';
   else if (lane === 'ready') act = '<span class="sub">Someone else approves this</span>';
   else if (lane === 'stop') act = '<span class="tag stop">' + esc(r.stage) + '</span>';
   else if (lane === 'done') act = '<span class="tag ok">' + esc(r.stage) + '</span>';
