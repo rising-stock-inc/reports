@@ -12,121 +12,136 @@
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <style>
 :root {
-  --ink: #14233b; --ink-2: #4a5a72; --ink-3: #7a889c;
-  --paper: #ffffff; --mist: #eef2f6; --line: #d9e0e8;
-  --go: #1f7a4d; --go-soft: #e4f3ea;
-  --wait: #a35a06; --wait-soft: #fbefdc;
-  --stop: #b3261e; --stop-soft: #fbe6e4;
-  --info: #1d4f91; --info-soft: #e3edf9;
-  --r: 10px;
+  --ink: #111827; --ink-2: #4b5563; --ink-3: #8b93a1;
+  --paper: #ffffff; --wash: #f6f7f9; --line: #e8eaee;
+  --ready: #2457d6; --team: #7c5cc4; --client: #c27a12; --stop: #c9372c; --done: #1f8a55;
 }
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
-body { margin: 0; background: var(--mist); color: var(--ink); font: 15px/1.45 "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
-       font-variant-numeric: tabular-nums; }
-a { color: var(--info); text-underline-offset: 2px; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 15px/1.5 "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+       font-variant-numeric: tabular-nums; -webkit-font-smoothing: antialiased; }
+a { color: var(--ink); text-decoration-color: #c5cad3; text-underline-offset: 3px; }
+a:hover { text-decoration-color: var(--ink); }
 button, input, select { font: inherit; color: inherit; }
 button { cursor: pointer; }
-:focus-visible { outline: 2px solid var(--info); outline-offset: 2px; border-radius: 4px; }
+:focus-visible { outline: 2px solid var(--ready); outline-offset: 2px; border-radius: 6px; }
 [hidden] { display: none !important; }
+.top-in, main { max-width: 920px; margin: 0 auto; padding-left: 24px; padding-right: 24px; }
 
-.top { background: var(--ink); color: #fff; }
-.top-in { max-width: 1080px; margin: 0 auto; padding: 14px 20px; display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
-.brand { font-weight: 600; font-size: 17px; letter-spacing: -0.01em; }
-.who { margin-left: auto; font-size: 13px; color: #c5cfdd; text-align: right; }
-.who button { background: none; border: 0; color: #c5cfdd; text-decoration: underline; padding: 0; margin-left: 8px; font-size: 13px; }
-.tabs { display: flex; gap: 4px; }
-.tabs button { background: none; border: 0; color: #c5cfdd; padding: 6px 10px; border-radius: 6px; font-weight: 500; }
-.tabs button.on { background: rgba(255,255,255,.14); color: #fff; }
+.top-in { padding-top: 18px; padding-bottom: 6px; display: flex; align-items: center; gap: 22px; flex-wrap: wrap; }
+.brand { font-weight: 600; letter-spacing: -0.01em; }
+.tabs { display: flex; gap: 18px; }
+.tabs button { background: none; border: 0; padding: 4px 0; color: var(--ink-3); font-weight: 500; border-bottom: 2px solid transparent; }
+.tabs button:hover { color: var(--ink); }
+.tabs button.on { color: var(--ink); border-bottom-color: var(--ink); }
+.who { margin-left: auto; font-size: 13px; color: var(--ink-3); }
+.who button { background: none; border: 0; padding: 0; margin-left: 12px; font-size: 13px; color: var(--ink-2); text-decoration: underline; text-decoration-color: #c5cad3; text-underline-offset: 3px; }
 
-main { max-width: 1080px; margin: 0 auto; padding: 20px 20px 80px; }
+main { padding-top: 26px; padding-bottom: 96px; }
 
-.period { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; }
-.period h1 { font-size: 26px; font-weight: 600; letter-spacing: -0.02em; margin: 0 6px; min-width: 9.5em; text-align: center; }
-.step { width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--line); background: var(--paper); font-size: 18px; line-height: 1; }
-.step:hover { border-color: var(--ink-3); }
-.fresh { margin-left: auto; font-size: 13px; color: var(--ink-3); display: flex; align-items: center; gap: 10px; }
-.btn { border: 1px solid var(--line); background: var(--paper); border-radius: 8px; padding: 7px 12px; font-weight: 500; }
-.btn:hover { border-color: var(--ink-3); }
-.btn.go { background: var(--go); border-color: var(--go); color: #fff; padding: 9px 16px; }
-.btn.go:hover { background: #186440; }
-.btn:disabled { opacity: .55; cursor: default; }
+.period { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; margin-bottom: 22px; }
+.period h1 { font-size: 30px; font-weight: 600; letter-spacing: -0.025em; line-height: 1.15; margin: 0 10px 0 0; }
+.step { width: 32px; height: 32px; border: 0; border-radius: 16px; background: none; font-size: 20px; line-height: 1; color: var(--ink-3); }
+.step:hover { background: var(--wash); color: var(--ink); }
+.fresh { margin-left: auto; font-size: 13px; color: var(--ink-3); display: flex; align-items: center; gap: 12px; }
+.btn { border: 0; background: var(--wash); border-radius: 18px; padding: 7px 14px; font-weight: 500; font-size: 14px; }
+.btn:hover { background: #eceef2; }
+.fresh .btn { color: var(--ink-2); }
+.btn.go { background: var(--ink); color: #fff; padding: 8px 18px; }
+.btn.go:hover { background: #000; }
+.btn:disabled { opacity: .5; cursor: default; }
 
-/* where every client stands: one bar, widths in proportion */
-.flow { display: flex; height: 44px; border-radius: var(--r); overflow: hidden; background: var(--paper); border: 1px solid var(--line); }
-.flow button { border: 0; min-width: 44px; padding: 0 10px; display: flex; align-items: center; gap: 8px; color: #fff; font-weight: 600; white-space: nowrap; overflow: hidden; }
-.flow button span { font-weight: 400; font-size: 13px; opacity: .92; overflow: hidden; text-overflow: ellipsis; }
-.flow button + button { border-left: 2px solid var(--paper); }
-.flow .s-ready { background: var(--info); } .flow .s-review { background: #6b4fa0; } .flow .s-client { background: var(--wait); }
-.flow .s-stop { background: var(--stop); } .flow .s-done { background: var(--go); }
-.flow button.dim { opacity: .35; }
-.flow-empty { padding: 11px 14px; color: var(--ink-2); }
-.tools { display: flex; gap: 10px; align-items: center; margin: 14px 0 6px; flex-wrap: wrap; }
-.tools input { flex: 1 1 220px; max-width: 320px; border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; background: var(--paper); }
-.note { border-radius: var(--r); padding: 10px 14px; margin-bottom: 14px; font-size: 14px; }
-.note.info { background: var(--info-soft); color: #173a69; } .note.err { background: var(--stop-soft); color: #7d1a15; }
+/* where every started month stands: one thin line in proportion, with the counts under it */
+.track { display: flex; gap: 3px; height: 6px; }
+.track i { display: block; border-radius: 3px; min-width: 6px; background: var(--c); transition: opacity .15s; }
+.track i.dim { opacity: .18; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 22px; margin-top: 12px; }
+.legend button { background: none; border: 0; padding: 2px 0; display: flex; align-items: baseline; gap: 7px; color: var(--ink-2); font-size: 14px; }
+.legend button b { color: var(--ink); font-weight: 600; font-size: 16px; }
+.legend button::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--c); align-self: center; }
+.legend button:hover, .legend button.on { color: var(--ink); }
+.legend button.on { text-decoration: underline; text-underline-offset: 5px; text-decoration-thickness: 2px; }
+.legend button.dim { opacity: .45; }
+.c-ready { --c: var(--ready); } .c-review { --c: var(--team); } .c-client { --c: var(--client); } .c-stop { --c: var(--stop); } .c-done { --c: var(--done); }
+.flow-empty { color: var(--ink-2); max-width: 60ch; }
 
-.group { margin-top: 22px; }
-.group h2 { font-size: 15px; font-weight: 600; margin: 0 0 8px; display: flex; align-items: baseline; gap: 8px; }
-.group h2 small { font-weight: 400; color: var(--ink-3); font-size: 13px; }
-.list { background: var(--paper); border: 1px solid var(--line); border-radius: var(--r); overflow: hidden; }
-.item { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1.2fr) auto; gap: 6px 18px; padding: 14px 16px; align-items: center; }
+.tools { display: flex; gap: 14px; align-items: center; margin: 26px 0 0; flex-wrap: wrap; }
+.tools input { flex: 1 1 220px; max-width: 280px; border: 0; border-bottom: 1px solid var(--line); padding: 6px 0; background: none; outline: none; }
+.tools input:focus { border-bottom-color: var(--ink); }
+.tools input::placeholder { color: var(--ink-3); }
+.tools .link { background: none; border: 0; padding: 0; color: var(--ink-2); font-size: 14px; text-decoration: underline; text-decoration-color: #c5cad3; text-underline-offset: 3px; }
+.note { padding: 2px 0 2px 14px; margin-bottom: 20px; font-size: 14px; border-left: 3px solid var(--ready); color: var(--ink-2); max-width: 70ch; }
+.note.err { border-left-color: var(--stop); color: var(--ink); }
+
+.group { margin-top: 34px; }
+.group h2 { font-size: 13px; font-weight: 400; margin: 0 0 2px; color: var(--ink-3); display: flex; align-items: center; gap: 8px; }
+.group h2::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--c, var(--ink-3)); flex: none; }
+.group h2 span { color: var(--ink); font-weight: 600; font-size: 15px; white-space: nowrap; }
+.group h2 em { font-style: normal; }
+.item { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1.1fr) auto; gap: 6px 20px; padding: 16px 0; align-items: center; }
 .item + .item { border-top: 1px solid var(--line); }
-.item.ready { border-left: 4px solid var(--info); padding-left: 12px; }
-.name { font-weight: 600; font-size: 16px; }
-.sub { font-size: 13px; color: var(--ink-2); }
-.sub.warn { color: var(--wait); font-weight: 500; }
-.links { display: flex; gap: 14px; font-size: 14px; flex-wrap: wrap; }
-.act { text-align: right; min-width: 132px; }
-.tag { display: inline-block; font-size: 12.5px; font-weight: 500; border-radius: 20px; padding: 2px 10px; }
-.tag.ok { background: var(--go-soft); color: var(--go); } .tag.wait { background: var(--wait-soft); color: var(--wait); }
-.tag.stop { background: var(--stop-soft); color: var(--stop); } .tag.gray { background: var(--mist); color: var(--ink-2); }
-.meter { height: 6px; border-radius: 3px; background: var(--mist); overflow: hidden; margin-top: 5px; max-width: 220px; }
-.meter i { display: block; height: 100%; background: var(--wait); }
-.meter.full i { background: var(--go); }
-.check { grid-column: 1 / -1; background: var(--wait-soft); border-radius: 8px; padding: 10px 12px; font-size: 13.5px; }
-.check b { color: var(--wait); }
+.name { font-weight: 600; font-size: 16px; letter-spacing: -0.005em; }
+.sub { font-size: 13px; color: var(--ink-3); }
+.sub.warn { color: var(--client); }
+.links { display: flex; gap: 16px; font-size: 14px; flex-wrap: wrap; }
+.act { text-align: right; min-width: 128px; }
+.tag { font-size: 13px; font-weight: 500; color: var(--ink-2); white-space: nowrap; }
+.tag::before { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 7px; background: var(--ink-3); vertical-align: 1px; }
+.tag.ok::before { background: var(--done); } .tag.wait::before { background: var(--client); } .tag.stop::before { background: var(--stop); }
+.meter { height: 4px; border-radius: 2px; background: var(--line); overflow: hidden; margin-top: 6px; max-width: 200px; }
+.meter i { display: block; height: 100%; background: var(--client); border-radius: 2px; }
+.meter.full i { background: var(--done); }
+.check { grid-column: 1 / -1; border-left: 3px solid var(--client); padding: 2px 0 2px 14px; margin-top: 4px; font-size: 13.5px; color: var(--ink-2); }
+.check b { color: var(--ink); font-weight: 600; }
 .check pre { white-space: pre-wrap; margin: 6px 0; font: inherit; color: var(--ink); }
-.quiet summary { cursor: pointer; padding: 12px 16px; font-weight: 500; color: var(--ink-2); }
-.quiet .names { padding: 0 16px 14px; columns: 3 200px; font-size: 14px; color: var(--ink-2); }
+.quiet summary { cursor: pointer; padding: 6px 0; color: var(--ink-3); font-size: 14px; }
+.quiet summary:hover { color: var(--ink); }
+.quiet .names { padding: 8px 0 0; columns: 3 190px; font-size: 14px; color: var(--ink-2); }
 .quiet .names div { break-inside: avoid; padding: 2px 0; }
-.empty { padding: 26px 16px; text-align: center; color: var(--ink-2); }
+.empty { padding: 30px 0; color: var(--ink-2); }
 
-.skel .bar { height: 14px; border-radius: 4px; background: linear-gradient(90deg, #e3e9f0 25%, #f1f4f8 37%, #e3e9f0 63%); background-size: 400% 100%; animation: sh 1.3s ease infinite; }
+.skel .bar { height: 14px; border-radius: 7px; background: linear-gradient(90deg, #eef0f3 25%, #f7f8fa 37%, #eef0f3 63%); background-size: 400% 100%; animation: sh 1.3s ease infinite; }
 @keyframes sh { 0% { background-position: 100% 0; } 100% { background-position: 0 0; } }
-@media (prefers-reduced-motion: reduce) { .skel .bar { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .skel .bar { animation: none; } .track i, .toast { transition: none; } }
 
-.gate { max-width: 420px; margin: 9vh auto 0; background: var(--paper); border: 1px solid var(--line); border-radius: 14px; padding: 30px 28px; }
-.gate h1 { font-size: 22px; margin: 0 0 6px; letter-spacing: -0.01em; }
-.gate p { color: var(--ink-2); margin: 0 0 18px; }
+.gate { max-width: 400px; margin: 14vh auto 0; }
+.gate h1 { font-size: 30px; font-weight: 600; margin: 0 0 8px; letter-spacing: -0.025em; line-height: 1.15; }
+.gate p { color: var(--ink-2); margin: 0 0 24px; }
 
-.form { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; background: var(--paper); border: 1px solid var(--line); border-radius: var(--r); padding: 16px; align-items: end; }
-.form label { display: block; font-size: 13px; color: var(--ink-2); margin-bottom: 4px; }
-.form input, .form select { width: 100%; border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; background: var(--paper); }
-table { width: 100%; border-collapse: collapse; }
-th, td { text-align: left; padding: 10px 14px; border-top: 1px solid var(--line); font-size: 14px; vertical-align: middle; }
-th { border-top: 0; font-weight: 500; color: var(--ink-2); font-size: 13px; }
+.form { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 18px; align-items: end; margin-bottom: 10px; }
+.form label { display: block; font-size: 13px; color: var(--ink-3); margin-bottom: 2px; }
+.form input, .form select { width: 100%; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; padding: 6px 0; background: none; outline: none; }
+.form input:focus, .form select:focus { border-bottom-color: var(--ink); }
+table { width: 100%; border-collapse: collapse; margin-top: 22px; }
+th, td { text-align: left; padding: 12px 14px 12px 0; border-top: 1px solid var(--line); font-size: 14px; vertical-align: middle; }
+th { border-top: 0; font-weight: 500; color: var(--ink-3); font-size: 13px; padding-bottom: 6px; }
 .scroll { overflow-x: auto; }
 
-dialog { border: 0; border-radius: 14px; padding: 24px; max-width: 460px; width: calc(100% - 32px); box-shadow: 0 18px 50px rgba(20,35,59,.28); color: var(--ink); }
-dialog::backdrop { background: rgba(20,35,59,.45); }
-dialog h3 { margin: 0 0 10px; font-size: 19px; letter-spacing: -0.01em; }
-dialog .row { display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px; }
-dialog pre { background: var(--mist); border-radius: 8px; padding: 10px; font-size: 12.5px; white-space: pre-wrap; margin: 6px 0 0; font-family: inherit; }
+dialog { border: 0; border-radius: 16px; padding: 26px 26px 22px; max-width: 440px; width: calc(100% - 32px); box-shadow: 0 24px 70px rgba(17,24,39,.22), 0 0 0 1px rgba(17,24,39,.06); color: var(--ink); }
+dialog::backdrop { background: rgba(17,24,39,.28); backdrop-filter: blur(2px); }
+dialog h3 { margin: 0 0 12px; font-size: 20px; font-weight: 600; letter-spacing: -0.015em; line-height: 1.25; }
+dialog p { margin: 0 0 10px; color: var(--ink-2); }
+dialog .row { display: flex; justify-content: flex-end; gap: 10px; margin-top: 22px; }
+dialog pre { background: var(--wash); border-radius: 10px; padding: 12px; font-size: 12.5px; white-space: pre-wrap; margin: 6px 0 0; font-family: inherit; color: var(--ink-2); }
+
+.toast { position: fixed; left: 50%; bottom: 28px; transform: translate(-50%, 20px); background: var(--ink); color: #fff; padding: 10px 18px; border-radius: 22px;
+         font-size: 14px; font-weight: 500; opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; max-width: calc(100% - 32px); }
+.toast.on { opacity: 1; transform: translate(-50%, 0); }
 
 @media (max-width: 720px) {
-  main { padding: 14px 12px 70px; }
-  .period h1 { font-size: 21px; min-width: 0; flex: 1; }
-  .fresh { margin-left: 0; width: 100%; justify-content: space-between; }
-  .item { grid-template-columns: 1fr; }
+  .top-in, main { padding-left: 18px; padding-right: 18px; }
+  .period h1 { font-size: 25px; flex: 1; }
+  .fresh { margin-left: 0; width: 100%; justify-content: space-between; margin-top: 6px; }
+  .item { grid-template-columns: 1fr; gap: 8px; }
   .act { text-align: left; }
-  .flow button span { display: none; }
-  .who { width: 100%; text-align: left; margin-left: 0; }
+  .who { width: 100%; margin-left: 0; }
+  .group h2 { flex-wrap: wrap; row-gap: 0; }
+  .group h2 em { flex-basis: 100%; }
 }
 </style>
 </head>
 <body>
-<header class="top"><div class="top-in">
+<header><div class="top-in">
   <div class="brand">Rising Stock reports</div>
   <nav class="tabs" id="tabs" hidden>
     <button class="on" data-view="board">Reports</button>
@@ -136,6 +151,7 @@ dialog pre { background: var(--mist); border-radius: 8px; padding: 10px; font-si
 </div></header>
 <main id="app"></main>
 
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 <dialog id="errDlg"><h3 id="errTitle"></h3>
   <p id="errWhat"></p>
   <p><b>What you can do:</b> <span id="errTodo"></span></p>
@@ -242,6 +258,10 @@ function showError(e) {
 }
 
 // ------------------------------------------------------------------ small helpers
+function toast(text) {
+  var t = $('toast'); t.textContent = text; t.classList.add('on');
+  clearTimeout(toast.timer); toast.timer = setTimeout(function () { t.classList.remove('on'); }, 3500);
+}
 function when(iso) { if (!iso) return ''; var d = new Date(iso); return d.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' }) + ', ' + d.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' }); }
 function money(v) { var n = Number(String(v).replace(/[$,]/g, '')); return v === '' || isNaN(n) || n <= 0 ? '' : '$' + n.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
 function ago(t) { var s = Math.round((Date.now() - t) / 1000); return s < 50 ? 'just now' : s < 3300 ? Math.round(s / 60) + ' min ago' : 'over an hour ago'; }
@@ -261,7 +281,7 @@ function laneOf(stage) { for (var i = 0; i < LANES.length; i++) if (LANES[i].sta
 // ------------------------------------------------------------------ reports board
 function skeleton() {
   var one = '<div class="item"><div><div class="bar" style="width:46%"></div><div class="bar" style="width:70%;margin-top:9px;height:10px"></div></div><div><div class="bar" style="width:60%"></div></div><div class="bar" style="width:90px;height:30px"></div></div>';
-  return '<div class="group skel"><div class="list">' + one + one + one + '</div></div>';
+  return '<div class="group skel">' + one + one + one + '</div>';
 }
 function loadBoard(quiet) {
   var seq = ++state.seq;
@@ -308,7 +328,7 @@ function wirePeriod() {
 
 function renderBoard(loading) {
   var b = state.board;
-  if (!b) { app.innerHTML = periodBar(true) + '<div class="flow skel"><div class="bar" style="width:100%;height:100%;border-radius:0"></div></div>' + skeleton(); wirePeriod(); return; }
+  if (!b) { app.innerHTML = periodBar(true) + '<div class="skel"><div class="bar" style="height:6px"></div></div>' + skeleton(); wirePeriod(); return; }
   var started = b.rows.filter(function (r) { return laneOf(r.stage) !== 'none'; });
   var idle = b.rows.filter(function (r) { return laneOf(r.stage) === 'none'; });
   var find = state.find.trim().toLowerCase();
@@ -317,17 +337,18 @@ function renderBoard(loading) {
   if (!b.sendEnabled) html += '<div class="note info">Draft mode. Approving saves the email as a draft in the Rising Stock Gmail. Nothing is sent to clients.</div>';
 
   if (started.length) {
-    html += '<div class="flow" role="group" aria-label="Where reports stand">' + LANES.map(function (l) {
-      var n = started.filter(function (r) { return laneOf(r.stage) === l.id; }).length;
-      if (!n) return '';
-      return '<button class="' + l.cls + (state.filter && state.filter !== l.id ? ' dim' : '') + '" style="flex:' + n + ' 0 auto" data-lane="' + l.id + '" '
-        + 'aria-pressed="' + (state.filter === l.id) + '" title="' + esc(l.title) + ': ' + n + '">' + n + '<span>' + esc(l.title) + '</span></button>';
+    var counts = LANES.map(function (l) { return started.filter(function (r) { return laneOf(r.stage) === l.id; }).length; });
+    html += '<div class="track" aria-hidden="true">' + LANES.map(function (l, i) {
+      return counts[i] ? '<i class="c-' + l.id + (state.filter && state.filter !== l.id ? ' dim' : '') + '" style="flex:' + counts[i] + ' 1 0"></i>' : '';
+    }).join('') + '</div><div class="legend" role="group" aria-label="Where reports stand">' + LANES.map(function (l, i) {
+      return counts[i] ? '<button class="c-' + l.id + (state.filter === l.id ? ' on' : state.filter ? ' dim' : '') + '" data-lane="' + l.id + '" aria-pressed="'
+        + (state.filter === l.id) + '"><b>' + counts[i] + '</b>' + esc(l.title) + '</button>' : '';
     }).join('') + '</div>';
   } else {
-    html += '<div class="flow"><div class="flow-empty">No reports started for ' + MONTHS[b.month - 1] + ' yet. A month starts when a rep uploads the client\u2019s statements.</div></div>';
+    html += '<p class="flow-empty">No reports started for ' + MONTHS[b.month - 1] + ' yet. A month starts when a rep uploads the client\u2019s statements.</p>';
   }
   html += '<div class="tools"><input id="find" type="search" placeholder="Find a client" value="' + esc(state.find) + '" aria-label="Find a client">'
-    + (state.filter ? '<button class="btn" id="clear">Show all stages</button>' : '') + '</div>';
+    + (state.filter ? '<button class="link" id="clear">Show all stages</button>' : '') + '</div>';
 
   var shown = 0;
   LANES.forEach(function (l) {
@@ -336,20 +357,20 @@ function renderBoard(loading) {
       .sort(function (a, c) { return (a.callAt || '9') < (c.callAt || '9') ? -1 : (a.callAt || '9') > (c.callAt || '9') ? 1 : a.client.localeCompare(c.client); });
     if (!rows.length) return;
     shown += rows.length;
-    html += '<section class="group"><h2>' + esc(l.title) + ' <small>' + rows.length + (l.hint ? ' \u00b7 ' + esc(l.hint) : '') + '</small></h2>'
-      + '<div class="list">' + rows.map(item).join('') + '</div></section>';
+    html += '<section class="group c-' + l.id + '"><h2><span>' + esc(l.title) + '</span>' + (l.hint ? '<em>' + esc(l.hint) + '</em>' : '') + '</h2>'
+      + rows.map(item).join('') + '</section>';
   });
-  if (started.length && !shown) html += '<div class="group"><div class="list"><div class="empty">No client matches. Clear the search or pick another stage.</div></div></div>';
+  if (started.length && !shown) html += '<p class="empty">No client matches. Clear the search or pick another stage.</p>';
 
   var idleShown = idle.filter(match);
   if (idleShown.length && !state.filter) {
-    html += '<section class="group"><div class="list quiet"><details' + (find ? ' open' : '') + '><summary>No statements uploaded yet (' + idleShown.length + ')</summary>'
+    html += '<section class="group quiet"><details' + (find ? ' open' : '') + '><summary>No statements uploaded yet (' + idleShown.length + ')</summary>'
       + '<div class="names">' + idleShown.sort(function (a, c) { return a.client.localeCompare(c.client); })
-          .map(function (r) { return '<div>' + esc(r.client) + '</div>'; }).join('') + '</div></details></div></section>';
+          .map(function (r) { return '<div>' + esc(r.client) + '</div>'; }).join('') + '</div></details></section>';
   }
   app.innerHTML = html;
   wirePeriod();
-  document.querySelectorAll('.flow button').forEach(function (el) { el.onclick = function () { state.filter = state.filter === el.dataset.lane ? '' : el.dataset.lane; renderBoard(false); }; });
+  document.querySelectorAll('.legend button').forEach(function (el) { el.onclick = function () { state.filter = state.filter === el.dataset.lane ? '' : el.dataset.lane; renderBoard(false); }; });
   if ($('clear')) $('clear').onclick = function () { state.filter = ''; renderBoard(false); };
   $('find').oninput = function (e) { state.find = e.target.value; var pos = e.target.selectionStart; renderBoard(false); var f = $('find'); f.focus(); f.setSelectionRange(pos, pos); };
   document.querySelectorAll('button[data-approve]').forEach(function (el) { el.onclick = function () { askApprove(el.dataset.approve); }; });
@@ -372,12 +393,12 @@ function item(r) {
   var act = '';
   if (r.approvedBy) act = '<span class="tag ok">' + esc(r.emailStatus || 'Approved') + '</span><div class="sub">' + esc(r.approvedBy.replace(/\s*<.*>$/, '')) + ', ' + esc(when(r.approvedAt)) + '</div>';
   else if (r.canApprove) act = '<button class="btn go" data-approve="' + esc(r.key) + '">Approve</button>';
-  else if (lane === 'ready') act = '<span class="tag gray">Someone else approves this</span>';
+  else if (lane === 'ready') act = '<span class="sub">Someone else approves this</span>';
   else if (lane === 'stop') act = '<span class="tag stop">' + esc(r.stage) + '</span>';
   else if (lane === 'done') act = '<span class="tag ok">' + esc(r.stage) + '</span>';
   var check = r.check && lane === 'ready' ? '<div class="check"><b>Check ' + r.check.split('\n').length + ' line(s) before approving.</b> The system placed these on its best guess.'
     + '<pre>' + esc(r.check) + '</pre>If one is wrong, fix it in the report sheet, then approve.</div>' : '';
-  return '<div class="item' + (lane === 'ready' ? ' ready' : '') + '">' + left + mid + '<div class="act">' + act + '</div>' + check + '</div>';
+  return '<div class="item">' + left + mid + '<div class="act">' + act + '</div>' + check + '</div>';
 }
 
 function askApprove(key) {
@@ -395,7 +416,8 @@ function askApprove(key) {
   $('dlgNo').onclick = function () { d.close(); };
   yes.onclick = function () {
     yes.disabled = true; yes.textContent = send ? 'Sending\u2026' : 'Approving\u2026';
-    call('dash.approve', { key: key, fingerprint: r.fingerprint }).then(function () { d.close(); loadBoard(true); })
+    call('dash.approve', { key: key, fingerprint: r.fingerprint }).then(function (o) {
+      d.close(); toast(o.stage === 'Sent' ? 'Sent to ' + r.client : 'Approved. Draft saved for ' + r.client); loadBoard(true); })
       .catch(function (e) { d.close(); showError(e); loadBoard(true); });
   };
   d.showModal();
@@ -414,7 +436,7 @@ function renderStaff(msg, err) {
     + '<div><label for="sScope">Which clients</label><input id="sScope" value="All"></div>'
     + '<div><button class="btn go" id="sSave">Save person</button></div></div>'
     + '<p class="sub" style="max-width:70ch">Which clients is <b>All</b>, or a list such as <b>Region: Midwest; Type: DM; Client: Aiden Scharnott</b>. View only sees reports. Can approve also approves them. Administrators also manage this list.</p>'
-    + '<div class="list scroll"><table><thead><tr><th>Name</th><th>Email</th><th>Access</th><th>Which clients</th><th>Status</th><th></th></tr></thead><tbody>'
+    + '<div class="scroll"><table><thead><tr><th>Name</th><th>Email</th><th>Access</th><th>Which clients</th><th>Status</th><th></th></tr></thead><tbody>'
     + state.staff.map(function (s, i) {
         return '<tr><td>' + esc(s.name) + '</td><td>' + esc(s.email) + '</td><td>' + esc({ View: 'View only', Approve: 'Can approve', Admin: 'Administrator' }[s.level] || s.level) + '</td><td>' + esc(s.scope) + '</td>'
           + '<td>' + (s.active ? '<span class="tag ok">Active</span>' : '<span class="tag gray">Removed</span>') + '</td>'
@@ -439,6 +461,9 @@ document.querySelectorAll('.tabs button').forEach(function (b) { b.onclick = fun
   state.view = b.dataset.view; state.view === 'staff' ? loadStaff() : loadBoard();
 }; });
 
+document.addEventListener('keydown', function (e) {
+  if (e.key === '/' && $('find') && !/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName) && !document.querySelector('dialog[open]')) { e.preventDefault(); $('find').focus(); }
+});
 function start() { state.view = 'board'; loadBoard(); }
 
 // Reports are for the month that just ended, so that is the month the page opens on.
