@@ -168,7 +168,7 @@ dialog pre { background: var(--wash); border-radius: 10px; padding: 12px; font-s
 var BRIDGE = 'https://script.google.com/macros/s/AKfycbyBRlVzP-eCorXSzmrLCwZsH3WDNVKq3b3U40K54yy6cMmHLKmAqboLnLYPgg_ltTEDVQ/exec';
 // Google sign-in client for this page (Google Cloud > Credentials > OAuth client, Web). Not a
 // secret. The bridge property DASH_AUDIENCE must list it.
-var CLIENT_ID = '';
+var CLIENT_ID = '21586645839-as3s1rj64b2f7d6ptt0l6948ortp58eb.apps.googleusercontent.com';
 
 var MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
 var state = { view: 'board', year: null, month: null, filter: '', find: '', board: null, me: null, staff: null, loadedAt: 0, seq: 0 };
@@ -196,7 +196,8 @@ function onCredential(resp) {           // Google calls this after sign-in
 function gate(msg) {
   $('tabs').hidden = true; $('who').hidden = true;
   app.innerHTML = '<div class="gate"><h1>Sign in to see reports</h1>'
-    + '<p>' + esc(msg || 'Use the Google account your administrator added to the staff list.') + '</p><div id="gbtn"></div></div>';
+    + '<p>' + esc(msg || 'Use the Google account your administrator added to the staff list.') + '</p><div id="gbtn"></div>'
+    + '<p class="sub" style="margin-top:28px"><a href="privacy.html">Privacy</a></p></div>';
   if (!CLIENT_ID) { $('gbtn').innerHTML = '<div class="note err">Sign-in is not set up yet. Tell the administrator (RS-104).</div>'; return; }
   var tries = 0;
   (function draw() {
