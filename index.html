@@ -1,0 +1,455 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Rising Stock reports</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<style>
+:root {
+  --ink: #14233b; --ink-2: #4a5a72; --ink-3: #7a889c;
+  --paper: #ffffff; --mist: #eef2f6; --line: #d9e0e8;
+  --go: #1f7a4d; --go-soft: #e4f3ea;
+  --wait: #a35a06; --wait-soft: #fbefdc;
+  --stop: #b3261e; --stop-soft: #fbe6e4;
+  --info: #1d4f91; --info-soft: #e3edf9;
+  --r: 10px;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--mist); color: var(--ink); font: 15px/1.45 "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+       font-variant-numeric: tabular-nums; }
+a { color: var(--info); text-underline-offset: 2px; }
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--info); outline-offset: 2px; border-radius: 4px; }
+[hidden] { display: none !important; }
+
+.top { background: var(--ink); color: #fff; }
+.top-in { max-width: 1080px; margin: 0 auto; padding: 14px 20px; display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+.brand { font-weight: 600; font-size: 17px; letter-spacing: -0.01em; }
+.who { margin-left: auto; font-size: 13px; color: #c5cfdd; text-align: right; }
+.who button { background: none; border: 0; color: #c5cfdd; text-decoration: underline; padding: 0; margin-left: 8px; font-size: 13px; }
+.tabs { display: flex; gap: 4px; }
+.tabs button { background: none; border: 0; color: #c5cfdd; padding: 6px 10px; border-radius: 6px; font-weight: 500; }
+.tabs button.on { background: rgba(255,255,255,.14); color: #fff; }
+
+main { max-width: 1080px; margin: 0 auto; padding: 20px 20px 80px; }
+
+.period { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; }
+.period h1 { font-size: 26px; font-weight: 600; letter-spacing: -0.02em; margin: 0 6px; min-width: 9.5em; text-align: center; }
+.step { width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--line); background: var(--paper); font-size: 18px; line-height: 1; }
+.step:hover { border-color: var(--ink-3); }
+.fresh { margin-left: auto; font-size: 13px; color: var(--ink-3); display: flex; align-items: center; gap: 10px; }
+.btn { border: 1px solid var(--line); background: var(--paper); border-radius: 8px; padding: 7px 12px; font-weight: 500; }
+.btn:hover { border-color: var(--ink-3); }
+.btn.go { background: var(--go); border-color: var(--go); color: #fff; padding: 9px 16px; }
+.btn.go:hover { background: #186440; }
+.btn:disabled { opacity: .55; cursor: default; }
+
+/* where every client stands: one bar, widths in proportion */
+.flow { display: flex; height: 44px; border-radius: var(--r); overflow: hidden; background: var(--paper); border: 1px solid var(--line); }
+.flow button { border: 0; min-width: 44px; padding: 0 10px; display: flex; align-items: center; gap: 8px; color: #fff; font-weight: 600; white-space: nowrap; overflow: hidden; }
+.flow button span { font-weight: 400; font-size: 13px; opacity: .92; overflow: hidden; text-overflow: ellipsis; }
+.flow button + button { border-left: 2px solid var(--paper); }
+.flow .s-ready { background: var(--info); } .flow .s-review { background: #6b4fa0; } .flow .s-client { background: var(--wait); }
+.flow .s-stop { background: var(--stop); } .flow .s-done { background: var(--go); }
+.flow button.dim { opacity: .35; }
+.flow-empty { padding: 11px 14px; color: var(--ink-2); }
+.tools { display: flex; gap: 10px; align-items: center; margin: 14px 0 6px; flex-wrap: wrap; }
+.tools input { flex: 1 1 220px; max-width: 320px; border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; background: var(--paper); }
+.note { border-radius: var(--r); padding: 10px 14px; margin-bottom: 14px; font-size: 14px; }
+.note.info { background: var(--info-soft); color: #173a69; } .note.err { background: var(--stop-soft); color: #7d1a15; }
+
+.group { margin-top: 22px; }
+.group h2 { font-size: 15px; font-weight: 600; margin: 0 0 8px; display: flex; align-items: baseline; gap: 8px; }
+.group h2 small { font-weight: 400; color: var(--ink-3); font-size: 13px; }
+.list { background: var(--paper); border: 1px solid var(--line); border-radius: var(--r); overflow: hidden; }
+.item { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1.2fr) auto; gap: 6px 18px; padding: 14px 16px; align-items: center; }
+.item + .item { border-top: 1px solid var(--line); }
+.item.ready { border-left: 4px solid var(--info); padding-left: 12px; }
+.name { font-weight: 600; font-size: 16px; }
+.sub { font-size: 13px; color: var(--ink-2); }
+.sub.warn { color: var(--wait); font-weight: 500; }
+.links { display: flex; gap: 14px; font-size: 14px; flex-wrap: wrap; }
+.act { text-align: right; min-width: 132px; }
+.tag { display: inline-block; font-size: 12.5px; font-weight: 500; border-radius: 20px; padding: 2px 10px; }
+.tag.ok { background: var(--go-soft); color: var(--go); } .tag.wait { background: var(--wait-soft); color: var(--wait); }
+.tag.stop { background: var(--stop-soft); color: var(--stop); } .tag.gray { background: var(--mist); color: var(--ink-2); }
+.meter { height: 6px; border-radius: 3px; background: var(--mist); overflow: hidden; margin-top: 5px; max-width: 220px; }
+.meter i { display: block; height: 100%; background: var(--wait); }
+.meter.full i { background: var(--go); }
+.check { grid-column: 1 / -1; background: var(--wait-soft); border-radius: 8px; padding: 10px 12px; font-size: 13.5px; }
+.check b { color: var(--wait); }
+.check pre { white-space: pre-wrap; margin: 6px 0; font: inherit; color: var(--ink); }
+.quiet summary { cursor: pointer; padding: 12px 16px; font-weight: 500; color: var(--ink-2); }
+.quiet .names { padding: 0 16px 14px; columns: 3 200px; font-size: 14px; color: var(--ink-2); }
+.quiet .names div { break-inside: avoid; padding: 2px 0; }
+.empty { padding: 26px 16px; text-align: center; color: var(--ink-2); }
+
+.skel .bar { height: 14px; border-radius: 4px; background: linear-gradient(90deg, #e3e9f0 25%, #f1f4f8 37%, #e3e9f0 63%); background-size: 400% 100%; animation: sh 1.3s ease infinite; }
+@keyframes sh { 0% { background-position: 100% 0; } 100% { background-position: 0 0; } }
+@media (prefers-reduced-motion: reduce) { .skel .bar { animation: none; } }
+
+.gate { max-width: 420px; margin: 9vh auto 0; background: var(--paper); border: 1px solid var(--line); border-radius: 14px; padding: 30px 28px; }
+.gate h1 { font-size: 22px; margin: 0 0 6px; letter-spacing: -0.01em; }
+.gate p { color: var(--ink-2); margin: 0 0 18px; }
+
+.form { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; background: var(--paper); border: 1px solid var(--line); border-radius: var(--r); padding: 16px; align-items: end; }
+.form label { display: block; font-size: 13px; color: var(--ink-2); margin-bottom: 4px; }
+.form input, .form select { width: 100%; border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; background: var(--paper); }
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: left; padding: 10px 14px; border-top: 1px solid var(--line); font-size: 14px; vertical-align: middle; }
+th { border-top: 0; font-weight: 500; color: var(--ink-2); font-size: 13px; }
+.scroll { overflow-x: auto; }
+
+dialog { border: 0; border-radius: 14px; padding: 24px; max-width: 460px; width: calc(100% - 32px); box-shadow: 0 18px 50px rgba(20,35,59,.28); color: var(--ink); }
+dialog::backdrop { background: rgba(20,35,59,.45); }
+dialog h3 { margin: 0 0 10px; font-size: 19px; letter-spacing: -0.01em; }
+dialog .row { display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px; }
+dialog pre { background: var(--mist); border-radius: 8px; padding: 10px; font-size: 12.5px; white-space: pre-wrap; margin: 6px 0 0; font-family: inherit; }
+
+@media (max-width: 720px) {
+  main { padding: 14px 12px 70px; }
+  .period h1 { font-size: 21px; min-width: 0; flex: 1; }
+  .fresh { margin-left: 0; width: 100%; justify-content: space-between; }
+  .item { grid-template-columns: 1fr; }
+  .act { text-align: left; }
+  .flow button span { display: none; }
+  .who { width: 100%; text-align: left; margin-left: 0; }
+}
+</style>
+</head>
+<body>
+<header class="top"><div class="top-in">
+  <div class="brand">Rising Stock reports</div>
+  <nav class="tabs" id="tabs" hidden>
+    <button class="on" data-view="board">Reports</button>
+    <button data-view="staff" id="tabStaff" hidden>Staff access</button>
+  </nav>
+  <div class="who" id="who" hidden></div>
+</div></header>
+<main id="app"></main>
+
+<dialog id="errDlg"><h3 id="errTitle"></h3>
+  <p id="errWhat"></p>
+  <p><b>What you can do:</b> <span id="errTodo"></span></p>
+  <div class="sub" style="margin-top:14px">If it keeps happening, send this to the administrator:</div>
+  <pre id="errRef"></pre>
+  <div class="row"><button class="btn" id="errCopy">Copy details</button><button class="btn go" id="errOk">OK</button></div></dialog>
+<dialog id="dlg"><h3 id="dlgTitle"></h3><div id="dlgBody"></div>
+  <div class="row"><button class="btn" id="dlgNo">Cancel</button><button class="btn go" id="dlgYes">Approve</button></div></dialog>
+
+<script>
+// The Rising Stock bridge. Not a secret: every call carries the signed-in person's Google token,
+// and the bridge checks it and the Staff list before doing anything. No client data lives on
+// this page or its host; everything shown is fetched after sign-in.
+var BRIDGE = 'https://script.google.com/macros/s/AKfycbyBRlVzP-eCorXSzmrLCwZsH3WDNVKq3b3U40K54yy6cMmHLKmAqboLnLYPgg_ltTEDVQ/exec';
+// Google sign-in client for this page (Google Cloud > Credentials > OAuth client, Web). Not a
+// secret. The bridge property DASH_AUDIENCE must list it.
+var CLIENT_ID = '';
+
+var MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+var state = { view: 'board', year: null, month: null, filter: '', find: '', board: null, me: null, staff: null, loadedAt: 0, seq: 0 };
+var app = document.getElementById('app');
+function $(id) { return document.getElementById(id); }
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function link(url, text) { return /^https:\/\//.test(String(url)) ? '<a href="' + esc(url) + '" target="_blank" rel="noopener">' + text + '</a>' : ''; }
+
+// ------------------------------------------------------------------ sign-in
+var tok = { value: null, exp: 0 };
+function claims(jwt) {
+  try { var p = jwt.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'); return JSON.parse(decodeURIComponent(escape(atob(p)))); } catch (e) { return {}; }
+}
+function keepToken(jwt) {
+  var c = claims(jwt);
+  tok = { value: jwt, exp: (Number(c.exp) || 0) * 1000 };
+  try { sessionStorage.setItem('rs.tok', jwt); } catch (e) {}
+}
+function tokenGood() { return tok.value && Date.now() < tok.exp - 60000; }
+function onCredential(resp) {           // Google calls this after sign-in
+  if (!resp || !resp.credential) return;
+  keepToken(resp.credential);
+  start();
+}
+function gate(msg) {
+  $('tabs').hidden = true; $('who').hidden = true;
+  app.innerHTML = '<div class="gate"><h1>Sign in to see reports</h1>'
+    + '<p>' + esc(msg || 'Use the Google account your administrator added to the staff list.') + '</p><div id="gbtn"></div></div>';
+  if (!CLIENT_ID) { $('gbtn').innerHTML = '<div class="note err">Sign-in is not set up yet. Tell the administrator (RS-104).</div>'; return; }
+  var tries = 0;
+  (function draw() {
+    if (!(window.google && google.accounts && google.accounts.id)) { if (tries++ < 100) setTimeout(draw, 100); return; }
+    google.accounts.id.initialize({ client_id: CLIENT_ID, callback: onCredential, auto_select: true, use_fedcm_for_prompt: true });
+    if ($('gbtn')) google.accounts.id.renderButton($('gbtn'), { theme: 'filled_blue', size: 'large', text: 'signin_with', shape: 'rectangular' });
+    google.accounts.id.prompt();
+  })();
+}
+function signOut() {
+  try { sessionStorage.clear(); } catch (e) {}
+  tok = { value: null, exp: 0 }; state.board = null; state.me = null;
+  if (window.google && google.accounts && google.accounts.id) google.accounts.id.disableAutoSelect();
+  gate('You are signed out.');
+}
+
+// ------------------------------------------------------------------ calls
+function call(action, args) {
+  if (!tokenGood()) {
+    gate('Your sign-in ran out. Sign in again to continue.');
+    var e0 = new Error('sign-in'); e0.quiet = true; return Promise.reject(e0);
+  }
+  var body = Object.assign({ action: action, idToken: tok.value }, args || {});
+  return fetch(BRIDGE, { method: 'POST', body: JSON.stringify(body) })      // text/plain: no preflight
+    .then(function (r) { return r.json(); }, function () {
+      return { ok: false, code: 'RS-403', title: 'Could not reach Rising Stock',
+               what: 'Your browser could not connect to the Rising Stock system.', todo: 'Check your internet, wait a minute, and try again.' };
+    }).then(function (out) {
+      if (!out.ok) {
+        var e = new Error(out.title || 'Something went wrong'); e.info = out; e.action = action; e.args = args;
+        if (/^RS-10[13]/.test(String(out.code || out.ref || ''))) { tok = { value: null, exp: 0 }; try { sessionStorage.removeItem('rs.tok'); } catch (x) {} }
+        throw e;
+      }
+      return out;
+    });
+}
+
+function showError(e) {
+  if (e && e.quiet) return;
+  var i = (e && e.info) || { code: 'RS-499', title: 'Something unexpected went wrong',
+           what: 'The page ran into a problem it does not have a name for yet.', todo: 'Reload the page and try again.' };
+  var args = e && e.args ? Object.keys(e.args).filter(function (k) { return k !== 'fingerprint' && k !== 'staff'; })
+                            .map(function (k) { return k + ' ' + e.args[k]; }).join(', ') : '';
+  var details = 'Reference: ' + (i.ref || i.code) + '\n' + 'Problem: ' + i.title + '\n'
+    + 'Who: ' + ((state.me && state.me.email) || i.who || 'not signed in yet') + '\n' + 'When: ' + new Date().toLocaleString() + '\n'
+    + 'Page: ' + (state.view === 'staff' ? 'Staff access' : 'Reports, ' + MONTHS[(state.month || 1) - 1] + ' ' + state.year) + '\n'
+    + 'Doing: ' + ({ 'dash.board': 'loading the reports', 'dash.approve': 'approving a report', 'dash.staff': 'loading staff access',
+                     'dash.saveStaff': 'saving staff access' }[e && e.action] || (e && e.action) || 'opening the page') + (args ? ' (' + args + ')' : '');
+  $('errTitle').textContent = i.title; $('errWhat').textContent = i.what || ''; $('errTodo').textContent = i.todo || '';
+  $('errRef').textContent = details;
+  var d = $('errDlg');
+  $('errOk').onclick = function () { d.close(); };
+  $('errCopy').textContent = 'Copy details';
+  $('errCopy').onclick = function () {
+    var pick = function () { var r = document.createRange(); r.selectNodeContents($('errRef')); var s = getSelection(); s.removeAllRanges(); s.addRange(r); };
+    if (navigator.clipboard) navigator.clipboard.writeText(details).then(function () { $('errCopy').textContent = 'Copied'; }, pick); else pick();
+  };
+  if (!d.open) d.showModal();
+}
+
+// ------------------------------------------------------------------ small helpers
+function when(iso) { if (!iso) return ''; var d = new Date(iso); return d.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' }) + ', ' + d.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' }); }
+function money(v) { var n = Number(String(v).replace(/[$,]/g, '')); return v === '' || isNaN(n) || n <= 0 ? '' : '$' + n.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+function ago(t) { var s = Math.round((Date.now() - t) / 1000); return s < 50 ? 'just now' : s < 3300 ? Math.round(s / 60) + ' min ago' : 'over an hour ago'; }
+function cacheKey() { return 'rs.board.' + state.year + '-' + state.month; }
+
+// The five places a started month can be, in the order work moves. A month with no statements
+// uploaded yet is not on the bar; those clients are listed at the bottom.
+var LANES = [
+  { id: 'ready',  cls: 's-ready',  title: 'Ready to approve',    hint: 'Check the report, then approve it.', stages: ['Ready to approve'] },
+  { id: 'review', cls: 's-review', title: 'With the team',       hint: 'A rep has lines to place before this can be approved.', stages: ['Rep review'] },
+  { id: 'client', cls: 's-client', title: 'Waiting on client',   hint: 'The client is filling in their categorizer.', stages: ['Waiting on client'] },
+  { id: 'stop',   cls: 's-stop',   title: 'Needs attention',     hint: 'Stopped or paused. Read the note on each one.', stages: ['Stopped', 'Paused (balance)'] },
+  { id: 'done',   cls: 's-done',   title: 'Approved',            hint: '', stages: ['Approved - draft saved', 'Sent'] }
+];
+function laneOf(stage) { for (var i = 0; i < LANES.length; i++) if (LANES[i].stages.indexOf(stage) >= 0) return LANES[i].id; return 'none'; }
+
+// ------------------------------------------------------------------ reports board
+function skeleton() {
+  var one = '<div class="item"><div><div class="bar" style="width:46%"></div><div class="bar" style="width:70%;margin-top:9px;height:10px"></div></div><div><div class="bar" style="width:60%"></div></div><div class="bar" style="width:90px;height:30px"></div></div>';
+  return '<div class="group skel"><div class="list">' + one + one + one + '</div></div>';
+}
+function loadBoard(quiet) {
+  var seq = ++state.seq;
+  if (!quiet) {
+    var cached = null;
+    try { cached = JSON.parse(sessionStorage.getItem(cacheKey()) || 'null'); } catch (e) {}
+    if (cached) { state.board = cached.b; state.loadedAt = cached.at; renderBoard(true); }
+    else { state.board = null; renderBoard(true); }
+  } else if ($('freshText')) $('freshText').textContent = 'Updating\u2026';
+  return call('dash.board', { year: state.year, month: state.month }).then(function (b) {
+    if (seq !== state.seq) return;
+    state.board = b; state.me = b.me; state.loadedAt = Date.now();
+    try { sessionStorage.setItem(cacheKey(), JSON.stringify({ b: b, at: state.loadedAt })); } catch (e) {}
+    $('who').hidden = false;
+    $('who').innerHTML = esc(b.me.name) + ' \u00b7 ' + esc(b.me.level === 'View' ? 'View only' : b.me.level === 'Approve' ? 'Can approve' : 'Administrator')
+      + (b.me.scope && b.me.scope.toLowerCase() !== 'all' ? ' \u00b7 ' + esc(b.me.scope) : '') + '<button id="out">Sign out</button>';
+    $('out').onclick = signOut;
+    $('tabs').hidden = false; $('tabStaff').hidden = b.me.level !== 'Admin';
+    if (state.view === 'board') renderBoard(false);
+  }).catch(function (e) {
+    if (e.quiet || seq !== state.seq) return;
+    var i = e.info || {};
+    if (/^RS-10[1-4]/.test(String(i.code || i.ref || ''))) return gate(i.todo || i.title);
+    if (!state.board) app.innerHTML = periodBar() + '<div class="note err"><b>' + esc(i.title || 'Something went wrong') + '.</b> ' + esc(i.todo || 'Reload the page and try again.') + '</div>';
+    else if ($('freshText')) $('freshText').textContent = 'Could not update';
+    wirePeriod(); showError(e);
+  });
+}
+
+function periodBar(loading) {
+  return '<div class="period"><button class="step" id="prev" aria-label="Previous month">\u2039</button>'
+    + '<h1>' + MONTHS[state.month - 1] + ' ' + state.year + '</h1>'
+    + '<button class="step" id="next" aria-label="Next month">\u203a</button>'
+    + '<div class="fresh"><span id="freshText">' + (loading ? 'Loading\u2026' : state.loadedAt ? 'Updated ' + ago(state.loadedAt) : '') + '</span>'
+    + '<button class="btn" id="reload">Refresh</button></div></div>';
+}
+function wirePeriod() {
+  var move = function (d) { var m = state.month + d, y = state.year; if (m < 1) { m = 12; y--; } if (m > 12) { m = 1; y++; }
+    state.month = m; state.year = y; state.filter = ''; loadBoard(); };
+  if ($('prev')) $('prev').onclick = function () { move(-1); };
+  if ($('next')) $('next').onclick = function () { move(1); };
+  if ($('reload')) $('reload').onclick = function () { loadBoard(true); };
+}
+
+function renderBoard(loading) {
+  var b = state.board;
+  if (!b) { app.innerHTML = periodBar(true) + '<div class="flow skel"><div class="bar" style="width:100%;height:100%;border-radius:0"></div></div>' + skeleton(); wirePeriod(); return; }
+  var started = b.rows.filter(function (r) { return laneOf(r.stage) !== 'none'; });
+  var idle = b.rows.filter(function (r) { return laneOf(r.stage) === 'none'; });
+  var find = state.find.trim().toLowerCase();
+  var match = function (r) { return !find || r.client.toLowerCase().indexOf(find) >= 0; };
+  var html = periodBar(loading);
+  if (!b.sendEnabled) html += '<div class="note info">Draft mode. Approving saves the email as a draft in the Rising Stock Gmail. Nothing is sent to clients.</div>';
+
+  if (started.length) {
+    html += '<div class="flow" role="group" aria-label="Where reports stand">' + LANES.map(function (l) {
+      var n = started.filter(function (r) { return laneOf(r.stage) === l.id; }).length;
+      if (!n) return '';
+      return '<button class="' + l.cls + (state.filter && state.filter !== l.id ? ' dim' : '') + '" style="flex:' + n + ' 0 auto" data-lane="' + l.id + '" '
+        + 'aria-pressed="' + (state.filter === l.id) + '" title="' + esc(l.title) + ': ' + n + '">' + n + '<span>' + esc(l.title) + '</span></button>';
+    }).join('') + '</div>';
+  } else {
+    html += '<div class="flow"><div class="flow-empty">No reports started for ' + MONTHS[b.month - 1] + ' yet. A month starts when a rep uploads the client\u2019s statements.</div></div>';
+  }
+  html += '<div class="tools"><input id="find" type="search" placeholder="Find a client" value="' + esc(state.find) + '" aria-label="Find a client">'
+    + (state.filter ? '<button class="btn" id="clear">Show all stages</button>' : '') + '</div>';
+
+  var shown = 0;
+  LANES.forEach(function (l) {
+    if (state.filter && state.filter !== l.id) return;
+    var rows = started.filter(function (r) { return laneOf(r.stage) === l.id && match(r); })
+      .sort(function (a, c) { return (a.callAt || '9') < (c.callAt || '9') ? -1 : (a.callAt || '9') > (c.callAt || '9') ? 1 : a.client.localeCompare(c.client); });
+    if (!rows.length) return;
+    shown += rows.length;
+    html += '<section class="group"><h2>' + esc(l.title) + ' <small>' + rows.length + (l.hint ? ' \u00b7 ' + esc(l.hint) : '') + '</small></h2>'
+      + '<div class="list">' + rows.map(item).join('') + '</div></section>';
+  });
+  if (started.length && !shown) html += '<div class="group"><div class="list"><div class="empty">No client matches. Clear the search or pick another stage.</div></div></div>';
+
+  var idleShown = idle.filter(match);
+  if (idleShown.length && !state.filter) {
+    html += '<section class="group"><div class="list quiet"><details' + (find ? ' open' : '') + '><summary>No statements uploaded yet (' + idleShown.length + ')</summary>'
+      + '<div class="names">' + idleShown.sort(function (a, c) { return a.client.localeCompare(c.client); })
+          .map(function (r) { return '<div>' + esc(r.client) + '</div>'; }).join('') + '</div></details></div></section>';
+  }
+  app.innerHTML = html;
+  wirePeriod();
+  document.querySelectorAll('.flow button').forEach(function (el) { el.onclick = function () { state.filter = state.filter === el.dataset.lane ? '' : el.dataset.lane; renderBoard(false); }; });
+  if ($('clear')) $('clear').onclick = function () { state.filter = ''; renderBoard(false); };
+  $('find').oninput = function (e) { state.find = e.target.value; var pos = e.target.selectionStart; renderBoard(false); var f = $('find'); f.focus(); f.setSelectionRange(pos, pos); };
+  document.querySelectorAll('button[data-approve]').forEach(function (el) { el.onclick = function () { askApprove(el.dataset.approve); }; });
+}
+
+function item(r) {
+  var lane = laneOf(r.stage), total = Number(r.total) || 0, open = Number(r.open) || 0;
+  var left = '<div><div class="name">' + esc(r.client) + '</div><div class="sub">' + esc([r.role, r.region, r.coach && 'Coach ' + r.coach].filter(Boolean).join(' \u00b7 ')) + '</div>'
+    + (r.callAt ? '<div class="sub">Call ' + esc(when(r.callAt)) + '</div>' : '')
+    + (r.warning ? '<div class="sub warn">' + esc(r.warning) + '</div>' : '')
+    + (r.note ? '<div class="sub">' + esc(r.note) + '</div>' : '')
+    + (money(r.balance) ? '<div class="sub warn">Balance owed ' + money(r.balance) + '</div>' : '') + '</div>';
+  var mid = '<div>';
+  if (lane === 'client' && total) {
+    var done = total - open, pct = Math.round(100 * done / total);
+    mid += '<div class="sub">' + done + ' of ' + total + ' rows answered</div><div class="meter' + (pct === 100 ? ' full' : '') + '"><i style="width:' + pct + '%"></i></div>';
+  }
+  var links = [link(r.report, 'Open report'), link(r.categorizer, 'Categorizer')].filter(Boolean).join('');
+  mid += '<div class="links"' + (lane === 'client' && total ? ' style="margin-top:8px"' : '') + '>' + (links || '<span class="sub">No files yet</span>') + '</div></div>';
+  var act = '';
+  if (r.approvedBy) act = '<span class="tag ok">' + esc(r.emailStatus || 'Approved') + '</span><div class="sub">' + esc(r.approvedBy.replace(/\s*<.*>$/, '')) + ', ' + esc(when(r.approvedAt)) + '</div>';
+  else if (r.canApprove) act = '<button class="btn go" data-approve="' + esc(r.key) + '">Approve</button>';
+  else if (lane === 'ready') act = '<span class="tag gray">Someone else approves this</span>';
+  else if (lane === 'stop') act = '<span class="tag stop">' + esc(r.stage) + '</span>';
+  else if (lane === 'done') act = '<span class="tag ok">' + esc(r.stage) + '</span>';
+  var check = r.check && lane === 'ready' ? '<div class="check"><b>Check ' + r.check.split('\n').length + ' line(s) before approving.</b> The system placed these on its best guess.'
+    + '<pre>' + esc(r.check) + '</pre>If one is wrong, fix it in the report sheet, then approve.</div>' : '';
+  return '<div class="item' + (lane === 'ready' ? ' ready' : '') + '">' + left + mid + '<div class="act">' + act + '</div>' + check + '</div>';
+}
+
+function askApprove(key) {
+  var r = state.board.rows.filter(function (x) { return x.key === key; })[0];
+  if (!r) return;
+  var period = MONTHS[state.board.month - 1] + ' ' + state.board.year, send = state.board.sendEnabled;
+  $('dlgTitle').textContent = (send ? 'Send ' : 'Approve ') + r.client + '\u2019s ' + period + ' report?';
+  $('dlgBody').innerHTML = '<p>' + (link(r.report, 'Open the report') || 'Open the report') + ' and check it first.</p><p>'
+    + (send ? 'Approving emails it to ' + esc(r.client) + ' right away' + (r.coach ? ', with ' + esc(r.coach) + ' and the account rep copied' : '') + '. It cannot be unsent.'
+            : 'Approving records your approval and saves the email as a draft in the Rising Stock Gmail.')
+    + '</p>' + (r.check ? '<p class="sub warn">' + r.check.split('\n').length + ' line(s) were placed on a best guess. Make sure you checked them.</p>' : '')
+    + '<p class="sub">Your name and the time are recorded with this exact version of the report.</p>';
+  var d = $('dlg'), yes = $('dlgYes'), label = send ? 'Approve and send' : 'Approve';
+  yes.disabled = false; yes.textContent = label;
+  $('dlgNo').onclick = function () { d.close(); };
+  yes.onclick = function () {
+    yes.disabled = true; yes.textContent = send ? 'Sending\u2026' : 'Approving\u2026';
+    call('dash.approve', { key: key, fingerprint: r.fingerprint }).then(function () { d.close(); loadBoard(true); })
+      .catch(function (e) { d.close(); showError(e); loadBoard(true); });
+  };
+  d.showModal();
+}
+
+// ------------------------------------------------------------------ staff access (administrators)
+function loadStaff() {
+  app.innerHTML = skeleton();
+  call('dash.staff').then(function (o) { state.staff = o.staff; renderStaff(); }).catch(function (e) { if (!e.quiet) { app.innerHTML = '<div class="note err">' + esc((e.info && e.info.title) || 'Could not load staff access') + '</div>'; showError(e); } });
+}
+function renderStaff(msg, err) {
+  var html = (msg ? '<div class="note ' + (err ? 'err' : 'info') + '">' + esc(msg) + '</div>' : '')
+    + '<div class="form"><div><label for="sEmail">Their Google account email</label><input id="sEmail" type="email" placeholder="name@gmail.com"></div>'
+    + '<div><label for="sName">Name</label><input id="sName"></div>'
+    + '<div><label for="sLevel">Access</label><select id="sLevel"><option value="View">View only</option><option value="Approve">Can approve</option><option value="Admin">Administrator</option></select></div>'
+    + '<div><label for="sScope">Which clients</label><input id="sScope" value="All"></div>'
+    + '<div><button class="btn go" id="sSave">Save person</button></div></div>'
+    + '<p class="sub" style="max-width:70ch">Which clients is <b>All</b>, or a list such as <b>Region: Midwest; Type: DM; Client: Aiden Scharnott</b>. View only sees reports. Can approve also approves them. Administrators also manage this list.</p>'
+    + '<div class="list scroll"><table><thead><tr><th>Name</th><th>Email</th><th>Access</th><th>Which clients</th><th>Status</th><th></th></tr></thead><tbody>'
+    + state.staff.map(function (s, i) {
+        return '<tr><td>' + esc(s.name) + '</td><td>' + esc(s.email) + '</td><td>' + esc({ View: 'View only', Approve: 'Can approve', Admin: 'Administrator' }[s.level] || s.level) + '</td><td>' + esc(s.scope) + '</td>'
+          + '<td>' + (s.active ? '<span class="tag ok">Active</span>' : '<span class="tag gray">Removed</span>') + '</td>'
+          + '<td style="white-space:nowrap"><button class="btn" data-edit="' + i + '">Edit</button> <button class="btn" data-toggle="' + i + '">' + (s.active ? 'Remove' : 'Restore') + '</button></td></tr>';
+      }).join('') + '</tbody></table></div>';
+  app.innerHTML = html;
+  var save = function (s) {
+    call('dash.saveStaff', { staff: s }).then(function (o) { state.staff = o.staff; renderStaff('Saved ' + s.email + '.'); })
+      .catch(function (e) { if (e.quiet) return; renderStaff((e.info && e.info.title) || e.message, true); showError(e); });
+  };
+  $('sSave').onclick = function () { save({ email: $('sEmail').value, name: $('sName').value, level: $('sLevel').value, scope: $('sScope').value, active: true }); };
+  document.querySelectorAll('button[data-edit]').forEach(function (el) { el.onclick = function () {
+    var s = state.staff[el.dataset.edit]; $('sEmail').value = s.email; $('sName').value = s.name; $('sLevel').value = s.level; $('sScope').value = s.scope; $('sEmail').focus();
+  }; });
+  document.querySelectorAll('button[data-toggle]').forEach(function (el) { el.onclick = function () {
+    var s = Object.assign({}, state.staff[el.dataset.toggle]); s.active = !s.active; save(s);
+  }; });
+}
+
+document.querySelectorAll('.tabs button').forEach(function (b) { b.onclick = function () {
+  document.querySelectorAll('.tabs button').forEach(function (x) { x.classList.toggle('on', x === b); });
+  state.view = b.dataset.view; state.view === 'staff' ? loadStaff() : loadBoard();
+}; });
+
+function start() { state.view = 'board'; loadBoard(); }
+
+// Reports are for the month that just ended, so that is the month the page opens on.
+(function () {
+  var now = new Date(), m = now.getMonth(), y = now.getFullYear();
+  if (m === 0) { m = 12; y--; }
+  state.month = m; state.year = y;
+  try { var saved = sessionStorage.getItem('rs.tok'); if (saved) keepToken(saved); } catch (e) {}
+  if (tokenGood()) start(); else gate();
+})();
+setInterval(function () { if ($('freshText') && state.loadedAt && !/Updating|Loading/.test($('freshText').textContent)) $('freshText').textContent = 'Updated ' + ago(state.loadedAt); }, 30000);
+</script>
+</body>
+</html>
