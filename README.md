@@ -1,3 +1,3 @@
-# Rising Stock reports
+# Moved
 
-Staff sign-in page only. It holds no client data; everything shown is loaded after Google sign-in.
+The Rising Stock staff page is now at https://rising-stock-inc.github.io/ .
